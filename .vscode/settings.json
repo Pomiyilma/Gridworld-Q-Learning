@@ -1,5 +1,7 @@
 {
   "python.defaultInterpreterPath": "${workspaceFolder}/venv/Scripts/python.exe",
+  "python.envFile": "${workspaceFolder}/.env",
   "python.terminal.activateEnvironment": true,
-  "python.createEnvironment.trigger": "off"
+  "python.createEnvironment.trigger": "off",
+  "jupyter.notebookFileRoot": "${workspaceFolder}"
 }
