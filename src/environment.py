@@ -1,64 +1,62 @@
 import numpy as np
 
-class GridWorld:
-    """
-    A simple GridWorld environment for tabular Q-learning.
-    The agent starts at S and must reach G while avoiding obstacles.
-    """
+#1. Could've : the episode self.max_steps = 100   
+#2. Could've : landing on an obstacle but with BIG penalty (instead of bouncing back)
+#3. Could've : done = True for both goal state and out-of-step (truncation, it's is own thing)
+
+class GridWorld:  #a class bc later when train.py calls env = GridWorld() , instatiation (all action up)
 
     def __init__(self, rows=5, cols=5):
         self.rows = rows
         self.cols = cols
 
-        # Define the grid layout
-        # 0 = empty, 1 = obstacle, 2 = start, 3 = goal
+        # 0 = empty (.) , 1 = obstacle (#) , 2 = start (S) , 3 = goal (G)
+
+        #LAYOUT
         self.grid = np.zeros((rows, cols), dtype=int)
 
-        # Place start, goal and obstacles
-        self.start = (0, 0)          # top-left
-        self.goal = (rows-1, cols-1) # bottom-right
+        self.start = (0, 0)   #placing S, G, and #        
+        self.goal = (rows-1, cols-1)
         self.obstacles = [(1, 1), (1, 3), (3, 1), (3, 3)]
 
-        self.grid[self.start] = 2
-        self.grid[self.goal] = 3
+        self.grid[self.start] = 2   #self.grid[(0, 0)] becomes 2 
+        self.grid[self.goal] = 3   #self.grid[(rows - 1, cols - 1)] becomes 3
         for obs in self.obstacles:
             self.grid[obs] = 1
 
-        # Actions: 0=Up, 1=Down, 2=Left, 3=Right
+        #ACTION
         self.actions = [0, 1, 2, 3]
-        self.action_names = {
+        self.action_names = {   #just a dict forr a lookup
             0: "Up",
-            1: "Down",
+            1: "Down",  
             2: "Left",
             3: "Right"
         }
 
-        # Rewards (very important design choice)
-        self.step_penalty = -1       # every normal step
-        self.obstacle_penalty = -10  # hitting an obstacle
-        self.goal_reward = 50        # reaching the goal
-        self.boundary_penalty = -1   # trying to leave the grid
+        #REWARDS
+        self.step_penalty = -1       #for normal / exploring steps (so we get a route that's as short as possible)
+        self.obstacle_penalty = -10  
+        self.goal_reward = 50        
+        self.boundary_penalty = -1   
 
-        # Episode control
-        self.max_steps = 100         # prevent infinite loops
-        self.current_pos = None
+        #EPISODE
+        self.max_steps = 100    
+        self.current_pos = None  #til the game starts
         self.steps = 0
 
-    def reset(self):
-        """Start a new episode. Returns the starting state."""
+
+    def reset(self):    #after end of every episode 
         self.current_pos = self.start
         self.steps = 0
         return self.current_pos
 
-    def step(self, action):
-        """
-        Take one action and return:
-        next_state, reward, done, info
-        """
-        self.steps += 1
-        row, col = self.current_pos
 
-        # Calculate intended new position
+    def step(self, action):   #after every action, this returns = next_state, reward, done, info
+     
+        self.steps += 1
+        row, col = self.current_pos  #unpacking (row, col)
+
+        #MOVEMENT RULE
         if action == 0:      # Up
             new_row, new_col = row - 1, col
         elif action == 1:    # Down
@@ -70,29 +68,24 @@ class GridWorld:
         else:
             raise ValueError("Invalid action")
 
-        # Boundary handling
-        if (new_row < 0 or new_row >= self.rows or
-            new_col < 0 or new_col >= self.cols):
-            # Stay in the same place and get penalty
-            reward = self.boundary_penalty
-            next_pos = self.current_pos
+        #BOUNDARY RULE
+        if (new_row < 0 or new_row >= self.rows or new_col < 0 or new_col >= self.cols):
+            reward = self.boundary_penalty   # -1
+            next_pos = self.current_pos   # stays where it was
         else:
             next_pos = (new_row, new_col)
 
-            # Check what is in the new cell
             if next_pos in self.obstacles:
-                reward = self.obstacle_penalty
-                # Option 1: bounce back (stay where you were)
-                next_pos = self.current_pos
-                # Option 2 (alternative): allow landing on obstacle but with heavy penalty
+                reward = self.obstacle_penalty  # -10
+                next_pos = self.current_pos  #where it was (bouncing back)
             elif next_pos == self.goal:
-                reward = self.goal_reward
+                reward = self.goal_reward  # +50
             else:
-                reward = self.step_penalty
+                reward = self.step_penalty  # -1
 
-        self.current_pos = next_pos
+        self.current_pos = next_pos  #moving it after all that logic
 
-        # Check if episode is finished
+        #CHECK EPISODE DONE
         done = False
         if self.current_pos == self.goal:
             done = True
@@ -101,8 +94,7 @@ class GridWorld:
 
         return self.current_pos, reward, done, {}
 
-    def get_all_states(self):
-        """Return list of all valid (non-obstacle) states."""
+    def get_all_states(self): #all valid (non-obstacle) states [But the agent won't be using it, discovers as it goes]
         states = []
         for r in range(self.rows):
             for c in range(self.cols):
@@ -110,16 +102,14 @@ class GridWorld:
                     states.append((r, c))
         return states
 
-    def render(self):
-        """Print a simple text representation of the grid."""
+    def render(self): #text representation of the grid
         symbols = {0: ".", 1: "#", 2: "S", 3: "G"}
         for r in range(self.rows):
             row_str = ""
             for c in range(self.cols):
                 if (r, c) == self.current_pos and self.current_pos != self.goal:
-                    row_str += "A "
+                    row_str += "A "   #where agent is
                 else:
                     row_str += symbols[self.grid[r, c]] + " "
             print(row_str)
         print()
-        
