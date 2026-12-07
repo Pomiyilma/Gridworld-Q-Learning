@@ -1,21 +1,15 @@
+ #Tabular Q-learning agent using epsilon-greedy action selection
+
 import numpy as np
 from collections import defaultdict
 
-class QLearningAgent:
-    """
-    Tabular Q-learning agent using epsilon-greedy action selection.
-    """
+class QLearningAgent:  
 
-    def __init__(self, actions, alpha=0.1, gamma=0.99, epsilon=0.1,
-                 epsilon_decay=0.995, min_epsilon=0.01):
-        """
-        actions      : list of possible actions (e.g. [0, 1, 2, 3])
-        alpha        : learning rate (how fast we learn)
-        gamma        : discount factor (how much we care about future rewards)
-        epsilon      : exploration rate (probability of random action)
-        epsilon_decay: how fast epsilon decreases after each episode
-        min_epsilon  : lowest value epsilon is allowed to reach
-        """
+  #Tabular = notebook, for each tile (state) there is up, down, left, right (4 actions that it can take from each box)
+  #21 aren't obstacles  so 21 * 4 = 84  (but for huge things with many states === would've been neural networks)
+
+    def __init__(self, actions, alpha=0.1, gamma=0.99, epsilon=0.1, epsilon_decay=0.995, min_epsilon=0.01):
+        
         self.actions = actions
         self.alpha = alpha
         self.gamma = gamma
@@ -23,49 +17,40 @@ class QLearningAgent:
         self.epsilon_decay = epsilon_decay
         self.min_epsilon = min_epsilon
 
-        # Q-table: dictionary of dictionaries
-        # Q[state][action] = value
-        # We use defaultdict so that new states start with all zeros
-        self.Q = defaultdict(lambda: np.zeros(len(actions)))
+        #Q table = dictionary of dictionaries, new states start off with 0
+        self.Q = defaultdict(lambda: np.zeros(len(actions)))   #lambda = one line factory func, for each new tile run np.zeros(4) so a new fresh array comes for that tile  
 
-    def choose_action(self, state, greedy=False):
-        """
-        Choose an action using epsilon-greedy policy.
-        If greedy=True → always take the best action (used during evaluation)
-        """
-        if greedy or np.random.random() > self.epsilon:
-            # Exploitation: choose the action with highest Q-value
-            # If there are ties, break them randomly
-            q_values = self.Q[state]
-            max_q = np.max(q_values)
-            best_actions = np.where(q_values == max_q)[0]
+
+    def choose_action(self, state, greedy=False):  #action chosen based on E-greedy policy
+
+        #greedy=True or random num b/n 0 & 1 > E  : EXPLOITATION
+        if greedy or np.random.random() >= self.epsilon:  
+            q_values = self.Q[state]  #the saved q values (up-v, down-v, left-v, right-v)
+            max_q = np.max(q_values)   #the highest value
+            best_actions = np.where(q_values == max_q)[0]   #tie breaker randomly :) to be fair
             return np.random.choice(best_actions)
-        else:
-            # Exploration: choose a completely random action
+
+        #greedy=False or random num b/n 0 & 1 < E : EXPLORATION
+        else:  
             return np.random.choice(self.actions)
 
+
     def learn(self, state, action, reward, next_state, done):
-        """
-        Perform one Q-learning update.
-        This is the heart of the algorithm (Equation 6.6 from Sutton & Barto).
-        """
-        current_q = self.Q[state][action]
 
+        current_q = self.Q[state][action]  #previous guess about how worth this move would be
+                                           #target = what it is actually worth
         if done:
-            # If the episode is finished, there is no future value
-            target = reward
-        else:
-            # Bellman target: reward + discounted best future value
-            target = reward + self.gamma * np.max(self.Q[next_state])
+            target = reward  #true value is just the reward received right now (timeout + goal)
+        else: 
+            target = reward + self.gamma * np.max(self.Q[next_state])  #reward + discounted best future value
 
-        # Q-learning update rule
-        self.Q[state][action] = current_q + self.alpha * (target - current_q)
+        self.Q[state][action] = current_q + self.alpha * (target - current_q)  #The real formula
 
-    def decay_epsilon(self):
-        """Reduce exploration rate after each episode."""
+
+    def decay_epsilon(self):  #called at train.py when done=True 
         self.epsilon = max(self.min_epsilon, self.epsilon * self.epsilon_decay)
 
-    def get_q_table(self):
-        """Return a normal dictionary version of the Q-table (for inspection)."""
+
+    def get_q_table(self): #normal dicT and copies it so tampering with the Qtable doesn't mutate agent's live memory
         return {state: q_values.copy() for state, q_values in self.Q.items()}
         
