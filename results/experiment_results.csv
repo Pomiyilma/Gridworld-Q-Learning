@@ -1,0 +1,19 @@
+name,factor,alpha,gamma,epsilon,epsilon_decay,num_episodes,step_penalty,training_success_rate,training_avg_return,success_rate,average_return,average_steps,successful_episodes,eval_episodes
+Baseline (Default),Baseline,0.1,0.99,0.2,0.995,2000,-1,99.95,41.9785,100.0,43.0,8.0,100,100
+Episodes = 10,Episode count,0.1,0.99,0.2,0.995,10,-1,90.0,-24.3,0.0,-100.0,nan,0,100
+Episodes = 25,Episode count,0.1,0.99,0.2,0.995,25,-1,96.0,6.04,0.0,-100.0,nan,0,100
+Episodes = 50,Episode count,0.1,0.99,0.2,0.995,50,-1,98.0,21.86,100.0,43.0,8.0,100,100
+Episodes = 200,Episode count,0.1,0.99,0.2,0.995,200,-1,99.5,35.63,100.0,43.0,8.0,100,100
+Episodes = 500,Episode count,0.1,0.99,0.2,0.995,500,-1,99.8,39.482,100.0,43.0,8.0,100,100
+Alpha = 0.01,Learning rate (alpha),0.01,0.99,0.2,0.995,2000,-1,99.95,40.2725,100.0,43.0,8.0,100,100
+Alpha = 0.5,Learning rate (alpha),0.5,0.99,0.2,0.995,2000,-1,99.95,42.3,100.0,43.0,8.0,100,100
+Alpha = 0.9,Learning rate (alpha),0.9,0.99,0.2,0.995,2000,-1,100.0,42.36,100.0,43.0,8.0,100,100
+Gamma = 0.0,Discount factor (gamma),0.1,0.0,0.2,0.995,2000,-1,78.45,-21.5955,81.0,-16.54,47.96296296296296,81,100
+Gamma = 0.5,Discount factor (gamma),0.1,0.5,0.2,0.995,2000,-1,99.95,41.811,100.0,43.0,8.0,100,100
+Gamma = 0.9,Discount factor (gamma),0.1,0.9,0.2,0.995,2000,-1,99.95,41.979,100.0,43.0,8.0,100,100
+Epsilon = 0.05,Initial epsilon,0.1,0.99,0.05,0.995,2000,-1,100.0,42.3685,100.0,43.0,8.0,100,100
+Epsilon = 0.8,Initial epsilon,0.1,0.99,0.8,0.995,2000,-1,99.9,38.9115,100.0,43.0,8.0,100,100
+Decay = 0.95,Epsilon decay,0.1,0.99,0.2,0.95,2000,-1,99.9,42.3365,100.0,43.0,8.0,100,100
+Decay = 0.999,Epsilon decay,0.1,0.99,0.2,0.999,2000,-1,99.95,40.3875,100.0,43.0,8.0,100,100
+Train Step Penalty = 0,Reward design,0.1,0.99,0.2,0.995,2000,0,99.85000000000001,49.2875,100.0,43.0,8.0,100,100
+Random-Action Baseline,Bonus Baseline,-,-,1.0 (fixed),-,0,-1,nan,nan,54.0,-173.22,53.25925925925926,54,100

@@ -6,7 +6,9 @@ import numpy as np
 
 class GridWorld:  #a class bc later when train.py calls env = GridWorld() , instatiation (all action up)
 
-    def __init__(self, rows=5, cols=5):
+    def __init__(self, rows=5, cols=5, max_steps=100,
+                 step_penalty=-1, obstacle_penalty=-10,
+                 goal_reward=50, boundary_penalty=-1):
         self.rows = rows
         self.cols = cols
 
@@ -34,13 +36,13 @@ class GridWorld:  #a class bc later when train.py calls env = GridWorld() , inst
         }
 
         #REWARDS
-        self.step_penalty = -1       #for normal / exploring steps (so we get a route that's as short as possible)
-        self.obstacle_penalty = -10  
-        self.goal_reward = 50        
-        self.boundary_penalty = -1   
+        self.step_penalty = step_penalty       #for normal / exploring steps (so we get a route that's as short as possible)
+        self.obstacle_penalty = obstacle_penalty
+        self.goal_reward = goal_reward
+        self.boundary_penalty = boundary_penalty
 
         #EPISODE
-        self.max_steps = 100    
+        self.max_steps = max_steps
         self.current_pos = None  #til the game starts
         self.steps = 0
 
@@ -86,13 +88,14 @@ class GridWorld:  #a class bc later when train.py calls env = GridWorld() , inst
         self.current_pos = next_pos  #moving it after all that logic
 
         #CHECK EPISODE DONE
-        done = False
-        if self.current_pos == self.goal:
-            done = True
-        elif self.steps >= self.max_steps:
-            done = True
+        reached_goal = self.current_pos == self.goal
+        timed_out = (not reached_goal) and (self.steps >= self.max_steps)
+        done = reached_goal or timed_out
 
-        return self.current_pos, reward, done, {}
+        return self.current_pos, reward, done, {
+            "goal_reached": reached_goal,
+            "truncated": timed_out
+        }
 
     def get_all_states(self): #all valid (non-obstacle) states [But the agent won't be using it, discovers as it goes]
         states = []

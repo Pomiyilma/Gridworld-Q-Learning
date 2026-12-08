@@ -28,11 +28,11 @@ class QLearningAgent:
             q_values = self.Q[state]  #the saved q values (up-v, down-v, left-v, right-v)
             max_q = np.max(q_values)   #the highest value
             best_actions = np.where(q_values == max_q)[0]   #tie breaker randomly :) to be fair
-            return np.random.choice(best_actions)
+            return int(np.random.choice(best_actions))
 
         #greedy=False or random num b/n 0 & 1 < E : EXPLORATION
         else:  
-            return np.random.choice(self.actions)
+            return int(np.random.choice(self.actions))
 
 
     def learn(self, state, action, reward, next_state, done):
