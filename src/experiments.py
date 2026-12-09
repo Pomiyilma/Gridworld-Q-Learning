@@ -39,7 +39,7 @@ except ImportError:
     )
 
 
-BASELINE_CONFIG = {
+BASELINE_CONFIG = {   #default values alpha=0.1, gamma=0.99, epsilon=0.2, epsilon_decay=0.995, min_epsilon=0.01, num_episodes=2000, step_penalty=-1.
     "name": "Baseline (Default)",
     "factor": "Baseline",
     "alpha": ALPHA,
@@ -52,8 +52,8 @@ BASELINE_CONFIG = {
 }
 
 
-def build_experiments():
-    """Define one-factor-at-a-time experiments starting from BASELINE_CONFIG."""
+def build_experiments():  #define 1 factor at a time experiments starting from BASELINE_CONFIG.
+
     specs = [
         {},
         {"name": "Episodes = 10", "factor": "Episode count", "num_episodes": 10},
@@ -81,7 +81,7 @@ def run_single_experiment(cfg, seed=SEED, eval_episodes=EVAL_EPISODES, max_steps
     set_seed(seed)
 
     train_env = GridWorld(rows=5, cols=5, max_steps=max_steps, step_penalty=cfg["step_penalty"])
-    eval_env = GridWorld(rows=5, cols=5, max_steps=max_steps)  # consistent standard evaluation setup
+    eval_env = GridWorld(rows=5, cols=5, max_steps=max_steps) 
 
     agent = QLearningAgent(
         actions=train_env.actions,
@@ -116,7 +116,7 @@ def run_single_experiment(cfg, seed=SEED, eval_episodes=EVAL_EPISODES, max_steps
 
 
 def run_random_baseline(seed=SEED, eval_episodes=EVAL_EPISODES, max_steps=MAX_STEPS):
-    """Evaluate a pure random-action agent under the exact same evaluation setup."""
+    
     set_seed(seed)
     eval_env = GridWorld(rows=5, cols=5, max_steps=max_steps)
 
