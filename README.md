@@ -13,7 +13,8 @@ iCog-RL-Grid-World/
 │   ├── environment.py     # GridWorld environment (grid, rules, rewards, step/reset)
 │   ├── agent.py           # QLearningAgent (Q-table, epsilon-greedy, Bellman update)
 │   ├── train.py           # Training loop, greedy evaluation, route/policy display, plot
-│   └── experiments.py     # One-factor-at-a-time experiments + random-action baseline
+│   ├── experiments.py     # One-factor-at-a-time experiments + random-action baseline
+│   └── visualize.py       # Interactive Tkinter simulator (Start/Pause/Step/Reset)
 ├── results/
 │   ├── training_progress.png       # Raw & moving-average training returns
 │   ├── experiment_comparison.png   # Hyperparameter curves & baseline bar chart
@@ -121,4 +122,9 @@ From the repository root (`/c/Dev/iCog-RL-Grid-World`) with `(venv)` active:
 2. **Run all controlled hyperparameter experiments + random-action baseline** (saves `results/experiment_results.csv` and `results/experiment_comparison.png`):
    ```bash
    python src/experiments.py
+   ```
+
+3. **Launch the interactive visual simulator** (`Start`, `Pause`, `Step Once`, `Reset`, live Q-values & arrows):
+   ```bash
+   python src/visualize.py
    ```
